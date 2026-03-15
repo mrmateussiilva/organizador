@@ -1,14 +1,15 @@
 # Download Organizer
 
-A simple and fast CLI tool written in Zig that organizes files in your Downloads folder by file type.
+A fast CLI tool written in Zig that organizes files by file type using multithreading and TOML configuration.
 
 ## Features
 
-- Automatically categorizes files by extension
-- Creates organized subdirectories: video/, imagem/, documento/, audio/, arquivo/, outros/
-- Handles filename conflicts with automatic renaming (file_1.txt, file_2.txt)
-- Dry-run mode to preview actions without moving files
-- Uses only Zig's standard library
+- **Multithreading**: Uses worker pool (CPU count + 1 workers) for parallel file operations
+- **TOML Configuration**: Customizable file type mappings via `organizer.toml`
+- **Watch Mode**: Continuously monitors directory for new files
+- **Dry-run Mode**: Preview actions without moving files
+- **Automatic Renaming**: Handles filename conflicts (file_1.txt, file_2.txt)
+- **No Dependencies**: Uses only Zig's standard library
 
 ## Installation
 
@@ -18,7 +19,7 @@ zig build
 
 ## Usage
 
-### Basic usage (uses ~/Downloads by default):
+### Basic usage (uses ~/Downloads):
 
 ```bash
 zig build run
@@ -36,16 +37,40 @@ zig build run -- ~/Downloads
 zig build run -- ~/Downloads --dry-run
 ```
 
-## File Type Mappings
+### Watch mode (auto-organize new files):
 
-| Category | Extensions | Destination |
-|----------|------------|-------------|
-| Video | mp4, mkv, avi, mov, webm, flv | video/ |
-| Image | png, jpg, jpeg, gif, webp, bmp, svg | imagem/ |
-| Document | pdf, doc, docx, txt, rtf, odt, xls, xlsx, ppt, pptx, csv | documento/ |
-| Audio | mp3, wav, flac, aac, ogg, m4a | audio/ |
-| Archive | zip, rar, 7z, tar, gz | arquivo/ |
-| Other | (unrecognized extensions or no extension) | outros/ |
+```bash
+zig build run -- ~/Downloads --watch
+```
+
+### Custom configuration:
+
+```bash
+zig build run -- ~/Downloads --config my-config.toml
+```
+
+## Configuration
+
+Edit `organizer.toml` to customize file type mappings:
+
+```toml
+[video]
+extensions = ["mp4", "mkv", "avi", "mov", "webm", "flv"]
+
+[imagem]
+extensions = ["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg"]
+
+[documento]
+extensions = ["pdf", "doc", "docx", "txt", "xls", "xlsx", "ppt", "pptx", "csv"]
+
+[audio]
+extensions = ["mp3", "wav", "flac", "aac", "ogg", "m4a"]
+
+[arquivo]
+extensions = ["zip", "rar", "7z", "tar", "gz"]
+```
+
+Format: `[category_name]` → `extensions = ["ext1", "ext2", ...]`
 
 ## Example
 
@@ -62,15 +87,11 @@ Downloads/
 After:
 ```
 Downloads/
-  video/
-    filme.mp4
-  imagem/
-    foto.png
-  documento/
-    documento.pdf
-    planilha.xlsx
-  audio/
-    musica.mp3
+  video/filme.mp4
+  imagem/foto.png
+  documento/documento.pdf
+  documento/planilha.xlsx
+  audio/musica.mp3
 ```
 
 ## Output Format
@@ -78,7 +99,16 @@ Downloads/
 ```
 [INFO] filename.mp4 -> video/
 [DRY] filename.png -> imagem/  (dry-run mode)
+[INFO] Watching /home/user/Downloads for changes...  (watch mode)
 ```
+
+## CLI Flags
+
+| Flag | Description |
+|------|-------------|
+| `--dry-run` | Preview actions without moving files |
+| `--watch` | Monitor directory continuously |
+| `--config <file>` | Use custom TOML config file |
 
 ## Requirements
 

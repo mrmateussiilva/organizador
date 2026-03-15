@@ -1,0 +1,14 @@
+[video]
+extensions = ["mp4", "mkv", "avi", "mov", "webm", "flv"]
+
+[imagem]
+extensions = ["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg"]
+
+[documento]
+extensions = ["pdf", "doc", "docx", "txt", "rtf", "odt", "xls", "xlsx", "ppt", "pptx", "csv"]
+
+[audio]
+extensions = ["mp3", "wav", "flac", "aac", "ogg", "m4a"]
+
+[arquivo]
+extensions = ["zip", "rar", "7z", "tar", "gz"]
